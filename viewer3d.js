@@ -5,6 +5,7 @@
 //
 // Full viewer on an asset page; the script builds the stage and all the buttons:
 //   <div class="viewer3d" data-low="models/x/X_Low.glb" data-high="models/x/X_High.glb"></div>
+// Optional data-tilt="25" (on the viewer or the card) starts the camera looking down from that angle, for low, wide models.
 //
 // Live preview in a home page card (low poly only, spins; drag sideways to turn it, a click opens the link). The <img> inside
 // stays as the picture until the model has loaded, and is all that shows if 3D can't run:
@@ -45,8 +46,8 @@ function blobShadow() {
 }
 
 class Viewer {
-  constructor(el, { interactive = true, spin = true, maxPixelRatio = 2 } = {}) {
-    this.el = el; this.visible = false; this.lightName = 'studio'; this.spinVel = 0;
+  constructor(el, { interactive = true, spin = true, maxPixelRatio = 2, tilt = null } = {}) {
+    this.el = el; this.tilt = tilt; this.visible = false; this.lightName = 'studio'; this.spinVel = 0;
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); // throws if WebGL isn't available
     r.setPixelRatio(Math.min(devicePixelRatio, maxPixelRatio)); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
     r.domElement.setAttribute('aria-hidden', 'true');
@@ -103,9 +104,28 @@ class Viewer {
   frame(obj) {
     const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3()), h = size.y; this.h = h;
     const s = blobShadow(); s.scale.setScalar(Math.max(size.x, size.z) * 1.8); s.position.y = 0.0005; this.scene.add(s);
-    const target = new THREE.Vector3(0, h * 0.5, 0), dist = h / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) * (this.camera.aspect < 1 ? 1.4 : 1.12);
-    this.home = { target, pos: new THREE.Vector3(dist * 0.35, h * 0.62, dist * 0.94) };
-    this.controls.minDistance = h * 0.35; this.controls.maxDistance = dist * 3; this.controls.maxPolarAngle = Math.PI * 0.62;
+    // How far the model reaches out from its spin axis, so a wide model (a stump, a rock) stays in frame while it turns.
+    let r = 0; const v = new THREE.Vector3();
+    obj.updateMatrixWorld(true);
+    obj.traverse(o => { if (!o.isMesh || o.name === '__wire') return; const pa = o.geometry.attributes.position;
+      for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld); r = Math.max(r, Math.hypot(v.x, v.z)); } });
+    const tanV = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)), margin = this.camera.aspect < 1 ? 1.4 : 1.12;
+    const target = new THREE.Vector3(0, h * 0.5, 0);
+    const distH = r / (tanV * this.camera.aspect) * 1.1;
+    if (this.tilt == null) {
+      // Default view, tuned on the tall Serene Statue bust: nearly level with the model.
+      const dist = Math.max(h / (2 * tanV) * margin, distH);
+      this.home = { target, pos: new THREE.Vector3(dist * 0.35, h * 0.62, dist * 0.94) };
+      this.controls.maxDistance = dist * 3;
+    } else {
+      // data-tilt="25" on the viewer or card: look down on the model from that many degrees, for low, wide assets.
+      const t = THREE.MathUtils.degToRad(this.tilt), az = Math.atan2(0.35, 0.94);
+      target.y = h * 0.4; // looking down, the base's front edge sits lower on screen, so aim a little lower
+      const dist = Math.max((h * Math.cos(t) + 2 * r * Math.sin(t)) / (2 * tanV) * margin * 1.15, distH);
+      this.home = { target, pos: new THREE.Vector3(Math.sin(az) * Math.cos(t), Math.sin(t), Math.cos(az) * Math.cos(t)).multiplyScalar(dist).add(target) };
+      this.controls.maxDistance = dist * 3;
+    }
+    this.controls.minDistance = h * 0.35; this.controls.maxPolarAngle = Math.PI * 0.62;
     this.reset(); this.framed = true;
   }
   reset() { this.setLight(this.lightName); if (!this.home) return; this.controls.target.copy(this.home.target); this.camera.position.copy(this.home.pos); this.controls.update(); }
@@ -153,7 +173,7 @@ const FULL_HTML = `
 </div>`;
 
 function buildFull(el) {
-  const models = { low: el.dataset.low, high: el.dataset.high };
+  const models = { low: el.dataset.low, high: el.dataset.high }, tilt = el.dataset.tilt ? parseFloat(el.dataset.tilt) : null;
   el.innerHTML = FULL_HTML;
   const q = s => el.querySelector(s), stage = q('.v3d-stage'), load = q('.v3d-load'), loadTxt = q('.v3d-load span'), loadBar = q('.v3d-bar i'), hint = q('.v3d-hint');
   const toggle = b => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); return on; };
@@ -163,7 +183,7 @@ function buildFull(el) {
 
   whenNear(stage, () => {
     let v;
-    try { v = new Viewer(stage, { spin: !reducedMotion }); }
+    try { v = new Viewer(stage, { spin: !reducedMotion, tilt }); }
     catch (err) { loadTxt.textContent = 'This browser can’t show 3D models. The photos below show the asset.'; q('.v3d-bar').hidden = true; return; }
 
     let want = 'low';
@@ -220,7 +240,7 @@ function buildMini(el) {
   if (reducedMotion || !el.dataset.low) return; // the picture stays
   whenNear(el, async () => {
     let v;
-    try { v = new Viewer(el, { interactive: false, spin: true, maxPixelRatio: 1.5 }); } catch (err) { return; }
+    try { v = new Viewer(el, { interactive: false, spin: true, maxPixelRatio: 1.5, tilt: el.dataset.tilt ? parseFloat(el.dataset.tilt) : null }); } catch (err) { return; }
     v.controls.autoRotateSpeed = 2;
     try { v.show((await loadModel(el.dataset.low)).clone()); el.classList.add('ready'); }
     catch (err) { console.error('3D preview failed to load', err); v.renderer.domElement.remove(); return; }
