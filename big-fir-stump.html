@@ -5,7 +5,7 @@
 <header><nav><a class="name" href="index.html">Theo Dwyer</a>
 <ul><li><a href="index.html#projects">Projects</a></li><li><a href="index.html#about">About</a></li><li><a href="#contact">Get In Touch</a></li></ul></nav></header>
 <main>
-<img src="images/big-fir-stump/stump-3d.webp" alt="The scanned fir stump, with its broken, splintered top, shown in the 3D viewer">
+<img src="images/big-fir-stump/in-unreal.webp" alt="The scanned fir stump standing on a grassy hill among pine trees in Unreal Engine">
 <h1 style="margin-top:1.5rem">Big Fir Stump</h1>
 <p class="muted">Photogrammetry · Pixel 11 Pro XL → RealityScan → Blender → Unreal Engine 5 · Baked low-poly + Nanite</p>
 
@@ -13,17 +13,24 @@
 <p>A big, rotting fir stump with a broken, splintered top, scanned with my phone along with the forest floor around its base. I baked it down to a game-ready low-poly mesh and brought both versions into Unreal Engine 5. It's part of the nature asset pack I'm building from rocks, stumps and bark I find on hikes.</p>
 
 <h2 id="viewer">Explore It in 3D</h2>
-<p>Spin it around and switch between the two versions: the 5,590-triangle low-poly game mesh, and a lighter web copy of the high-res scan (168,105 triangles, reduced from 560,366 so it loads on a phone). Wireframe shows the triangles, and you can change the lighting or move the light yourself.</p>
+<p>Spin it around and switch between the two versions: the 5,590-triangle low-poly game mesh and the high-res scan. Wireframe shows the triangles, and you can change the lighting or move the light yourself.</p>
 <div class="viewer3d" data-low="models/big-fir-stump/BigFirStump_Low.glb" data-high="models/big-fir-stump/BigFirStump_High.glb"></div>
 <p class="muted">Low poly: 1.3 MB download. High res: 3.7 MB, only downloaded if you tap it. On a computer, hold Alt and drag to move the light.</p>
 
 <h2>Capture</h2>
-<p>I took 186 photos of the stump with my Pixel 11 Pro XL, working my way around it under the forest canopy. The light was dim, so the textures in the viewer above are brightened a little for the web.</p>
-<figure><img loading="lazy" src="images/big-fir-stump/capture-as-shot.webp" alt="One of the capture photos: the tall, dark fir stump standing among ferns and fallen logs"><figcaption class="muted">One of the 186 capture photos, straight off the phone</figcaption></figure>
+<p>I took 186 photos of the stump with my Pixel 11 Pro XL, working my way around it under the forest canopy. Finding a good subject to scan, with decent lighting, was harder than I thought it would be. I'm really impressed with how much detail and colour the Pixel 11 Pro XL captured.</p>
+<figure><img loading="lazy" src="images/big-fir-stump/capture-as-shot.webp" alt="One of the capture photos: the fir stump with its splintered top, standing in the forest among ferns and fallen logs"><figcaption class="muted">One of the 186 capture photos, straight off the phone</figcaption></figure>
+
+<h2>In Unreal Engine 5</h2>
+<p>I brought both versions into Unreal Engine 5: the high-res scan as a Nanite mesh, and the baked low-poly as a regular game mesh. Side by side, the low-poly holds up well, even though it has about 1% of the triangles.</p>
+<div class="gallery r43">
+<figure><img loading="lazy" src="images/big-fir-stump/lp-vs-nanite.webp" alt="The baked low-poly fir stump on the left and the Nanite scan on the right, side by side on a grassy hill in Unreal Engine"><figcaption class="muted">Baked low-poly (left) and Nanite scan (right)</figcaption></figure>
+<figure><img loading="lazy" src="images/big-fir-stump/lp-vs-nanite-wire.webp" alt="Wireframe view in Unreal Engine: the low-poly stump's sparse triangles on the left, and the Nanite scan so dense it shows as solid colour on the right"><figcaption class="muted">Wireframe: low-poly (left) and Nanite (right). The smaller stump in front is my next scan.</figcaption></figure>
+</div>
 
 <h2>The Numbers</h2>
 <ul style="margin:0 0 1rem 1.2rem">
-<li>Triangles: 560,366 in the scan, 5,590 in the low-poly (about 1%)</li>
+<li>Triangles: 560,366 in the Nanite scan, 5,590 in the low-poly (about 1%)</li>
 <li>Textures: the scan has one 8K colour map; the low-poly has 2K base colour, normal and AO maps baked from the scan</li>
 </ul>
 <p><a class="btn" href="index.html#assets">← Back to projects</a></p>
