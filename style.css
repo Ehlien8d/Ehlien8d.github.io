@@ -83,3 +83,35 @@ footer a[href^="mailto:"]{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){.card.feature{grid-template-columns:1fr}.card.feature .card-img img{height:auto}}
 /* Links inside body text are underlined so they stand out from the text, not only by colour */
 main p a:not(.btn){text-decoration:underline;text-underline-offset:3px}
+/* 3D model viewers (built by viewer3d.js) */
+.viewer3d{margin:1.25rem 0}
+.v3d-stage{position:relative;height:min(72vh,640px);min-height:380px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 20%,#34373b 0%,#1a1c1f 60%,#111214 100%);transition:background .6s}
+.v3d-stage[data-light=golden]{background:radial-gradient(120% 90% at 30% 25%,#4a3a2c 0%,#211b16 55%,#121010 100%)}
+.v3d-stage[data-light=moody]{background:radial-gradient(110% 80% at 50% 30%,#1f2328 0%,#0c0d10 60%,#050506 100%)}
+@media(max-width:600px){.v3d-stage{height:62vh;min-height:320px}}
+.v3d-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+.v3d-stage.lightmode canvas{cursor:crosshair}
+.v3d-hint{position:absolute;top:.75rem;left:1rem;margin:0;color:var(--muted);font-size:.85rem;pointer-events:none}
+.v3d-corner{position:absolute;top:.6rem;right:.6rem;display:flex;gap:.4rem}
+.v3d-load{position:absolute;left:1rem;right:1rem;bottom:1rem;display:flex;align-items:center;gap:.75rem;font-size:.9rem;pointer-events:none}
+.v3d-bar{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.13);overflow:hidden}
+.v3d-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.viewer3d [hidden]{display:none}
+.v3d-ctl{display:flex;flex-wrap:wrap;gap:.6rem 1.1rem;align-items:center;margin-top:.9rem}
+.v3d-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--panel)}
+.v3d-seg button,.v3d-chip,.v3d-icon{font:inherit;font-size:.95rem;line-height:1;color:var(--text);background:none;border:0;border-radius:999px;min-height:44px;padding:0 1rem;cursor:pointer}
+.v3d-seg button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.v3d-chip{border:1px solid var(--line);background:var(--panel)}
+.v3d-chip[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.v3d-icon{min-width:44px;padding:0;background:rgba(20,21,23,.6);border:1px solid var(--line);font-size:1.15rem}
+.v3d-seg button:hover,.v3d-chip:hover,.v3d-icon:hover{border-color:var(--accent)}
+.v3d-seg button:focus-visible,.v3d-chip:focus-visible,.v3d-icon:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.v3d-lg{display:inline-flex;align-items:center;gap:.6rem;color:var(--muted);font-size:.85rem}
+@media(max-width:600px){.v3d-hint{display:none}}
+/* Live 3D preview inside a home page card: the picture shows until the model is ready */
+.v3d-mini{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#34373b 0%,#1a1c1f 60%,#111214 100%)}
+.v3d-mini canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity .6s}
+.v3d-mini img{transition:opacity .6s}
+.v3d-mini.ready canvas{opacity:1}
+.v3d-mini.ready img{opacity:0}
+.v3d-mini.ready:hover canvas{opacity:.85}

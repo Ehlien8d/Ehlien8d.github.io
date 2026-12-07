@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Serene Statue | Theo Dwyer</title><link rel="stylesheet" href="style.css?v=15"></head>
+<title>Serene Statue | Theo Dwyer</title><link rel="stylesheet" href="style.css?v=16"></head>
 <body>
 <header><nav><a class="name" href="index.html">Theo Dwyer</a>
 <ul><li><a href="index.html#projects">Projects</a></li><li><a href="index.html#about">About</a></li><li><a href="#contact">Get In Touch</a></li></ul></nav></header>
@@ -12,6 +12,11 @@
 <h2>At a Glance</h2>
 <p>A carved wooden bust that I photographed, rebuilt as a 3D model, cleaned up in Blender, and brought into Unreal Engine 5 as a Nanite mesh. This was a weekend project to learn the whole pipeline, from camera to engine.</p>
 <p>In <a href="#part-2">part 2</a>, I baked the scan down to a game-ready low-poly version with its own textures, so the statue also works in projects that can't use Nanite.</p>
+
+<h2 id="viewer">Explore It in 3D</h2>
+<p>Spin her around and switch between the two versions: the 9,946-triangle low-poly game mesh, and a lighter web copy of the high-res scan (298,372 triangles, reduced from 994,517 so it loads on a phone). Wireframe shows the triangles, and you can change the lighting or move the light yourself.</p>
+<div class="viewer3d" data-low="models/serene-statue/SereneStatue_Low.glb" data-high="models/serene-statue/SereneStatue_High.glb"></div>
+<p class="muted">Low poly: 1 MB download. High res: 2.9 MB, only downloaded if you tap it. On a computer, hold Alt and drag to move the light.</p>
 
 <h2>Capture</h2>
 <p>I took close to 100 photos with a Nikon P510 in my greenhouse, where the plastic walls give soft, even light on overcast days. The statue sat on a turntable, and I shot three rings at different heights, turning it a little between each photo.</p>
@@ -94,6 +99,8 @@
 <footer id="contact"><p><a href="mailto:theo.dwyer@gmail.com">theo.dwyer@gmail.com</a></p>
 <p><a href="https://www.linkedin.com/in/theo-dwyer">LinkedIn</a><a href="https://www.credly.com/badges/b016af10-5c86-4a6a-9766-f2f35e834133/public_url">Credly</a></p>
 <p>© Theo Dwyer</p></footer>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="viewer3d.js?v=1"></script>
 <script src="lightbox.js?v=4" defer></script>
 <script src="site.js?v=1" defer></script>
 <script data-goatcounter="https://ehlien8.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
