@@ -115,3 +115,6 @@ main p a:not(.btn){text-decoration:underline;text-underline-offset:3px}
 .v3d-mini.ready canvas{opacity:1}
 .v3d-mini.ready img{opacity:0}
 .v3d-mini.ready:hover canvas{opacity:.85}
+.v3d-mini.ready{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.v3d-mini.ready.dragging{cursor:grabbing}
+.v3d-mini.ready.dragging canvas{opacity:1}

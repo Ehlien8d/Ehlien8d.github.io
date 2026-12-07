@@ -1,12 +1,12 @@
 // Interactive 3D model viewers (three.js). One file shared by every asset.
 //
 // A page needs the three.js import map (see serene-statue.html), then:
-//   <script type="module" src="viewer3d.js?v=1"></script>
+//   <script type="module" src="viewer3d.js?v=N"></script>
 //
 // Full viewer on an asset page; the script builds the stage and all the buttons:
 //   <div class="viewer3d" data-low="models/x/X_Low.glb" data-high="models/x/X_High.glb"></div>
 //
-// Live preview in a home page card (low poly only, spins, no controls). The <img> inside
+// Live preview in a home page card (low poly only, spins; drag sideways to turn it, a click opens the link). The <img> inside
 // stays as the picture until the model has loaded, and is all that shows if 3D can't run:
 //   <a class="card-img v3d-mini" href="x.html" data-low="models/x/X_Low.glb"><img ...></a>
 //
@@ -46,7 +46,7 @@ function blobShadow() {
 
 class Viewer {
   constructor(el, { interactive = true, spin = true, maxPixelRatio = 2 } = {}) {
-    this.el = el; this.visible = false; this.lightName = 'studio';
+    this.el = el; this.visible = false; this.lightName = 'studio'; this.spinVel = 0;
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); // throws if WebGL isn't available
     r.setPixelRatio(Math.min(devicePixelRatio, maxPixelRatio)); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
     r.domElement.setAttribute('aria-hidden', 'true');
@@ -74,7 +74,11 @@ class Viewer {
   resize() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
   loop() {
     if (this.running) return; this.running = true;
-    const tick = () => { if (!this.visible) { this.running = false; return; } this.controls.update(); this.renderer.render(this.scene, this.camera); requestAnimationFrame(tick); };
+    const tick = () => {
+      if (!this.visible) { this.running = false; return; }
+      // Leftover turn after a drag in a preview card, slowing to a stop.
+      if (this.spinVel) { this.pivot.rotation.y += this.spinVel; this.spinVel *= 0.92; if (Math.abs(this.spinVel) < 1e-4) this.spinVel = 0; }
+      this.controls.update(); this.renderer.render(this.scene, this.camera); requestAnimationFrame(tick); };
     tick();
   }
   show(obj) {
@@ -219,7 +223,40 @@ function buildMini(el) {
     try { v = new Viewer(el, { interactive: false, spin: true, maxPixelRatio: 1.5 }); } catch (err) { return; }
     v.controls.autoRotateSpeed = 2;
     try { v.show((await loadModel(el.dataset.low)).clone()); el.classList.add('ready'); }
-    catch (err) { console.error('3D preview failed to load', err); v.renderer.domElement.remove(); }
+    catch (err) { console.error('3D preview failed to load', err); v.renderer.domElement.remove(); return; }
+
+    // Drag sideways to turn the model. Only sideways: on phones an up/down swipe still scrolls the page
+    // (touch-action: pan-y in style.css), and a tap or click without dragging still opens the link.
+    let drag = null, dragged = false, resume;
+    el.draggable = false; el.querySelectorAll('img').forEach(i => { i.draggable = false; });
+    el.addEventListener('dragstart', e => e.preventDefault());
+    el.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      drag = { id: e.pointerId, x: e.clientX, start: e.clientX, t: performance.now() }; dragged = false;
+      v.spinVel = 0; v.controls.autoRotate = false; clearTimeout(resume);
+    });
+    el.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, now = performance.now();
+      if (!dragged && Math.abs(e.clientX - drag.start) > 6) {
+        dragged = true; el.classList.add('dragging');
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      if (!dragged) return;
+      const turn = dx * 0.012;
+      v.pivot.rotation.y += turn;
+      v.spinVel = turn / Math.max(1, (now - drag.t) / 16.7) * 0.6; // keep a little of the flick's speed
+      drag.x = e.clientX; drag.t = now;
+    });
+    const end = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null; el.classList.remove('dragging');
+      if (!dragged) v.spinVel = 0;
+      resume = setTimeout(() => { v.controls.autoRotate = true; }, 2500); // start spinning on its own again
+    };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    // A drag isn't a click: don't open the page when the visitor lets go.
+    el.addEventListener('click', e => { if (dragged) { e.preventDefault(); dragged = false; } }, true);
   });
 }
 
